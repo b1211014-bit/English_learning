@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>TOEIC Practice System</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #e7f1ff;
+        margin: 0;
+        padding: 20px;
+        color: #003366;
+    }
+
+    h1 {
+        text-align: center;
+        color: #003366;
+    }
+
+    .container {
+        background: white;
+        max-width: 850px;
+        margin: auto;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px #b3ccff;
+    }
+
+    .question-block {
+        margin-bottom: 25px;
+        padding: 15px;
+        border-left: 5px solid #4a90e2;
+        background: #f7fbff;
+        border-radius: 8px;
+    }
+
+    .question-title {
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+
+    button {
+        background: #4a90e2;
+        color: white;
+        padding: 12px 20px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 15px;
+        margin: 8px 4px;
+    }
+
+    button:hover {
+        background: #3578c4;
+    }
+
+    .result {
+        font-size: 20px;
+        font-weight: bold;
+        text-align: center;
+        margin-top: 20px;
+        color: #003366;
+    }
+</style>
+</head>
+<body>
+
+<h1>TOEIC Practice System</h1>
+
+<div class="container">
+    <div id="questions"></div>
+
+    <button onclick="submitAnswers()">Submit Answers</button>
+    <button onclick="generateAll()">🔄 Generate New Questions</button>
+
+    <div id="result" class="result"></div>
+</div>
+
+<script>
+/* -------------------------
+    RANDOM HELPERS
+---------------------------*/
+function rand(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+}
+
+/* -------------------------
+    GRAMMAR (random)
+---------------------------*/
+function generateGrammar() {
+    const patterns = [
+        { q: "She _____ to the office every day.", options: ["go", "goes", "going", "gone"], ans: 1 },
+        { q: "If I _____ time, I will help you.", options: ["have", "had", "will have", "having"], ans: 0 },
+        { q: "The report _____ by tomorrow.", options: ["finish", "finishes", "will be finished", "finished"], ans: 2 },
+        { q: "They have lived here _____ 2010.", options: ["for", "since", "during", "in"], ans: 1 },
+        { q: "He is responsible _____ marketing.", options: ["to", "for", "with", "in"], ans: 1 }
+    ];
+
+    let list = [];
+    for (let i = 0; i < 10; i++) {
+        let p = rand(patterns);
+        list.push({
+            q: p.q,
+            options: p.options,
+            ans: p.ans
+        });
+    }
+    return list;
+}
+
+/* -------------------------
+    READING (random)
+---------------------------*/
+function generateReading() {
+    const passages = [
+        {
+            text: "The company will introduce a new software update next month to improve system performance.",
+            q: "What is happening next month?",
+            options: ["A new employee will join", "A software update will be released", "The office will close", "A meeting will be held"],
+            ans: 1
+        },
+        {
+            text: "Due to construction, the main lobby will be closed this weekend. Visitors should use the side entrance.",
+            q: "Why should visitors use the side entrance?",
+            options: ["The lobby is closed", "The parking lot is full", "The office is closed", "The staff is unavailable"],
+            ans: 0
+        }
+    ];
+
+    let list = [];
+    for (let i = 0; i < 10; i++) {
+        let p = rand(passages);
+        list.push({
+            text: p.text,
+            q: p.q,
+            options: p.options,
+            ans: p.ans
+        });
+    }
+    return list;
+}
+
+/* -------------------------
+    DISPLAY QUESTIONS
+---------------------------*/
+let allQuestions = [];
+
+function generateAll() {
+    document.getElementById("result").innerHTML = "";
+
+    const grammar = generateGrammar();
+    const reading = generateReading();
+
+    allQuestions = [
+        { title: "Grammar", list: grammar },
+        { title: "Reading", list: reading }
+    ];
+
+    let html = "";
+
+    allQuestions.forEach(section => {
+        html += `<h2>${section.title}</h2>`;
+        section.list.forEach((q, i) => {
+            html += `
+                <div class="question-block">
+                    ${q.text ? `<div>${q.text}</div><br>` : ""}
+                    <div class="question-title">${q.q}</div>
+                    ${q.options.map((op, idx) => `
+                        <label>
+                            <input type="radio" name="${section.title}-${i}" value="${idx}">
+                            ${op}
+                        </label><br>
+                    `).join("")}
+                </div>
+            `;
+        });
+    });
+
+    document.getElementById("questions").innerHTML = html;
+}
+
+generateAll();
+
+/* -------------------------
+    SUBMIT & SCORE
+---------------------------*/
+function submitAnswers() {
+    let score = 0;
+    let total = 20;
+
+    allQuestions.forEach(section => {
+        section.list.forEach((q, i) => {
+            let selected = document.querySelector(`input[name="${section.title}-${i}"]:checked`);
+            if (selected && parseInt(selected.value) === q.ans) {
+                score++;
+            }
+        });
+    });
+
+    document.getElementById("result").innerHTML =
+        `Your Score: ${score} / ${total}`;
+}
+</script>
+
+</body>
+</html>
